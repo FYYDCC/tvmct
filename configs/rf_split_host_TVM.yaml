@@ -1,0 +1,60 @@
+# Text-query / video-key temporal masking only.
+model_path: models/Qwen2.5-Omni-7B
+output_dir: runs/rf_split_host_TVM
+train_manifest: data/raw/long_omni/manifests/randfps_noshift_xm.jsonl
+video_root: data/raw/long_omni/train/LongVALE
+init_dc_state: null
+
+dcrope:
+  mode: split
+  audio_pos: time
+  split_vision_t: host
+  split_band_start: 8
+  tau_route: host
+  text_video_t_mask: true
+  attn_backend: sdpa
+  views:
+    probs: [0.1, 0.9, 0.0]
+    aged_min_audio_sec: 10.0
+  compressor:
+    kind: similarity
+    frame_sec: 0.04
+    max_frames: 16
+    similarity_threshold: 0.625402
+    threshold_range: null
+    target_ratio_range: [1.0, 3.0]
+    target_ratio_sampling: uniform
+    mode: adjacent
+  tau_freq: {num_bands: 8, max_segment_sec: 0.64, max_session_sec: 1800.0, min_period_sec: 30.0}
+  tau_warp: {delta_w: 1.0, beta: 2.0}
+  telescoping: {tier_boundaries_sec: [10.0, 60.0, 240.0], max_level: 8, merge_every_n_steps: 50}
+
+train:
+  epochs: 1
+  max_steps: 1078
+  lr: 1.0e-5
+  lam_lr: 2.0e-3  # dc_gate / dc_cotime
+  weight_decay: 0.0
+  warmup_steps: 100
+  batch_size: 1
+  grad_accum: 4
+  sync_each_batch: true
+  max_grad_norm: 1.0
+  grad_checkpointing: true
+  max_audio_sec: 600
+  max_sequence_tokens: 40960
+  num_workers: 4
+  # windows of 256 draws sorted by estimated tokens, so the 8 ranks of one micro-step get similar lengths
+  length_group_window: 256
+  task_sampling:
+    a2t: 0.20
+    t2a: 0.10
+    v2a: 0.075
+    a2v: 0.075
+    v2t: 0.10
+    t2v: 0.05
+    instruction_tuning: 0.2667
+    boundary_perception: 0.1333
+  log_every: 5
+  save_every: 100000  # no optimizer-state checkpoint (88 GB); final/ only
+  seed: 0

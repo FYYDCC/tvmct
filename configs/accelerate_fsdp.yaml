@@ -1,0 +1,21 @@
+# 8x H20, FSDP2, bf16.  accelerate launch --config_file configs/accelerate_fsdp.yaml -m dcrope.train --config configs/rf_split_host_TVMCT.yaml
+compute_environment: LOCAL_MACHINE
+distributed_type: FSDP
+num_machines: 1
+num_processes: 8
+mixed_precision: bf16
+downcast_bf16: 'no'
+machine_rank: 0
+main_training_function: main
+rdzv_backend: static
+same_network: true
+use_cpu: false
+fsdp_config:
+  fsdp_version: 2
+  fsdp_auto_wrap_policy: TRANSFORMER_BASED_WRAP
+  fsdp_transformer_layer_cls_to_wrap: Qwen2_5OmniDecoderLayer,Qwen2_5OmniAudioEncoderLayer
+  fsdp_reshard_after_forward: true
+  fsdp_state_dict_type: FULL_STATE_DICT
+  fsdp_offload_params: false
+  fsdp_cpu_ram_efficient_loading: true
+  fsdp_activation_checkpointing: false

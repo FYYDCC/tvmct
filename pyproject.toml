@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tvmct"
+version = "0.1.0"
+description = "TVMCT: Text-Video Temporal Masking and Co-Time Kernels for Qwen2.5-Omni"
+requires-python = ">=3.12"
+dependencies = [
+    "transformers==5.14.*",
+    "accelerate>=1.10",
+    "safetensors",
+    "numpy",
+    "soundfile",
+    "librosa<1.0",
+    "qwen-omni-utils[decord]==0.0.9",
+    "imageio-ffmpeg",
+    "av",
+    "pyyaml",
+    "tqdm",
+    "tensorboard",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-xdist"]
+eval = ["pycocoevalcap", "pandas", "pyarrow"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["dcrope*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
